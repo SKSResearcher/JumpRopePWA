@@ -1,7 +1,6 @@
 {
   "name": "SKS Jump Rope Tracker",
-  "short_name": "Jump Rope",
-  "description": "Track jump rope workouts, time, progress and history.",
+  "short_name": "SKS Jump Rope",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
