@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0d11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SKS Jump Rope">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>SKS Jump Rope</title>
+<style>
+:root{--bg:#0b0d11;--surface:#141820;--surface2:#1b202a;--line:#292f3b;--text:#f4f6fa;--muted:#8d96a6;--red:#ef4444;--red-dark:#a92730;--blue:#55a6ff;--green:#43d69a;--radius:19px}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -18%,#32151b 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.45;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer;touch-action:manipulation}
+.app{width:min(100%,560px);min-height:100dvh;margin:auto;padding:0 16px calc(92px + env(safe-area-inset-bottom))}
+header{height:74px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0b0d11 78%,transparent);backdrop-filter:blur(12px)}
+.brand{display:flex;align-items:center;gap:11px}.mark{height:42px;width:42px;border:1px dashed var(--red);border-radius:14px;display:grid;place-items:center;color:var(--red);font-size:23px;font-weight:800}.brand-name{font-weight:850;font-size:17px;letter-spacing:.3px}.brand-sub{font-size:10px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase}
+.icon-btn{height:42px;width:42px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--text);font-size:17px}
+.screen{display:none;animation:fade .2s ease}.screen.active{display:block}@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.greeting{padding:10px 2px 18px}.eyebrow{font-size:10px;color:var(--red);font-weight:800;letter-spacing:2px;text-transform:uppercase}.greeting h1{font-size:27px;line-height:1.12;margin:7px 0}.greeting p{color:var(--muted);font-size:13px;margin:0}
+.panel{background:linear-gradient(145deg,#191e27,#12161d);border:1px solid var(--line);border-radius:var(--radius);padding:17px;margin-bottom:13px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 11px}.section-head h2{font-size:15px;margin:0;font-weight:750}.subtle{font-size:11px;color:var(--muted)}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;min-height:95px}.metric-label{font-size:11px;color:var(--muted)}.metric-value{font-size:25px;font-weight:850;letter-spacing:-.7px;margin:6px 0 0;font-variant-numeric:tabular-nums}.metric-unit{font-size:10px;color:var(--muted);margin-left:4px;font-weight:500}
+.timer-panel{text-align:center;padding:21px 17px 18px;position:relative;overflow:hidden}.timer-panel:before{content:"";position:absolute;width:190px;height:190px;border:1px dashed #71303a;border-radius:50%;top:-120px;left:calc(50% - 95px);pointer-events:none}
+.timer-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1.8px}.timer{font-size:clamp(43px,13vw,61px);font-weight:850;letter-spacing:1px;font-variant-numeric:tabular-nums;line-height:1.25;margin:10px 0 5px}.timer-status{font-size:11px;color:var(--muted);min-height:17px}.timer-status.live{color:var(--green)}.timer-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:18px}.btn{border:0;border-radius:13px;min-height:49px;padding:12px 14px;font-weight:800;font-size:13px;transition:transform .12s,filter .12s}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.35;cursor:not-allowed}.primary{background:var(--red);color:white}.secondary{background:var(--surface2);color:var(--text);border:1px solid var(--line)}.blue{background:#17304c;color:#a8d4ff;border:1px solid #244e78}.danger{background:#351b21;color:#ff9ca2;border:1px solid #66303a}.wide{width:100%}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:11px;color:#aeb6c4;font-weight:650}input,select,textarea{width:100%;min-height:47px;border-radius:12px;border:1px solid var(--line);background:#0d1117;color:var(--text);padding:11px 12px;outline:none;font-size:14px}input:focus,select:focus,textarea:focus{border-color:var(--red)}input::placeholder,textarea::placeholder{color:#606a79}input[type=number]{font-variant-numeric:tabular-nums}
+.form-actions{display:flex;gap:9px;margin-top:13px}.form-actions .btn{flex:1}
+.chart-box{height:205px;margin-top:8px}canvas{width:100%;height:100%;display:block}
+.quick-row{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid var(--line);background:#11151c;color:#c5ccda;border-radius:999px;padding:8px 12px;font-size:11px}
+.history-list{display:flex;flex-direction:column;gap:9px}.history-item{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:13px}.history-date{font-size:12px;font-weight:750}.history-meta{font-size:11px;color:var(--muted);margin-top:4px}.history-jumps{text-align:right;font-size:18px;font-weight:850}.history-jumps small{display:block;font-size:9px;color:var(--muted);font-weight:500}.item-actions{grid-column:1/-1;display:flex;gap:7px;border-top:1px solid var(--line);padding-top:9px}.item-actions button{min-height:35px;padding:7px 12px;font-size:11px}
+.empty{text-align:center;color:var(--muted);padding:28px 10px;font-size:12px}
+.bottom-nav{position:fixed;z-index:10;bottom:0;left:0;right:0;padding:9px 14px calc(9px + env(safe-area-inset-bottom));background:rgba(12,14,19,.94);border-top:1px solid var(--line);backdrop-filter:blur(16px)}
+.nav-inner{width:min(100%,520px);margin:auto;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.nav-btn{background:transparent;color:var(--muted);border:0;border-radius:13px;min-height:53px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:700}.nav-btn .nav-icon{font-size:18px;line-height:1.2}.nav-btn.active{background:#2a171c;color:#ff777e}
+.settings-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.settings-row:last-child{border:0}.settings-title{font-size:13px;font-weight:700}.settings-desc{font-size:10px;color:var(--muted);margin-top:3px}.toggle{width:48px;height:28px;border-radius:99px;background:#353c48;border:0;padding:3px;flex:none}.toggle:after{content:"";display:block;width:22px;height:22px;background:#fff;border-radius:50%;transition:.2s}.toggle.on{background:var(--red)}.toggle.on:after{transform:translateX(20px)}
+.socials{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.social{display:inline-flex;align-items:center;gap:7px;text-decoration:none;color:#cbd2de;background:#10151d;border:1px solid var(--line);padding:9px 11px;border-radius:11px;font-size:11px}
+.toast{position:fixed;z-index:20;bottom:90px;left:50%;transform:translateX(-50%);background:#202631;border:1px solid #3a4657;color:white;padding:10px 15px;border-radius:12px;font-size:12px;opacity:0;pointer-events:none;transition:.2s;white-space:nowrap}.toast.show{opacity:1}
+.footer{text-align:center;color:#596272;font-size:10px;padding:18px 0 5px}
+@media(min-width:700px){body{padding:18px 0}.app{border:1px solid #1b2029;border-radius:26px;min-height:calc(100dvh - 36px);padding-bottom:30px}.bottom-nav{position:sticky;bottom:0;border:1px solid var(--line);border-radius:18px;margin:12px auto 0;max-width:520px}.toast{bottom:100px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+ <div class="brand"><div class="mark">↝</div><div><div class="brand-name">SKS JUMP ROPE</div><div class="brand-sub">TRAIN · TRACK · IMPROVE</div></div></div>
+ <button class="icon-btn" id="fullscreenBtn" aria-label="Toggle fullscreen" title="Fullscreen">⛶</button>
+</header>
+
+<main>
+<section class="screen active" id="dashboardScreen">
+ <div class="greeting"><div class="eyebrow">YOUR TRAINING SPACE</div><h1>Keep moving.<br>Beat your record.</h1><p id="todayText">Your jump rope progress, at a glance.</p></div>
+ <div class="metrics">
+  <div class="metric"><div class="metric-label">TOTAL JUMPS</div><div class="metric-value" id="totalJumps">0</div></div>
+  <div class="metric"><div class="metric-label">TOTAL TIME</div><div class="metric-value" id="totalTime">0<span class="metric-unit">min</span></div></div>
+  <div class="metric"><div class="metric-label">CALORIES BURNED</div><div class="metric-value" id="totalCalories">0<span class="metric-unit">kcal</span></div></div>
+  <div class="metric"><div class="metric-label">WORKOUTS</div><div class="metric-value" id="totalSessions">0</div></div>
+ </div>
+ <div class="section-head"><h2>QUICK START</h2><span class="subtle">Ready when you are</span></div>
+ <div class="panel timer-panel">
+  <div class="timer-label">WORKOUT TIMER</div><div class="timer" id="timerDisplay">00:00:00</div><div class="timer-status" id="timerStatus">Timer is ready</div>
+  <div class="timer-actions"><button class="btn primary" id="startBtn">START</button><button class="btn secondary" id="pauseBtn" disabled>PAUSE</button><button class="btn blue wide" id="finishBtn" disabled style="grid-column:1/-1">FINISH & ENTER RESULTS</button></div>
+ </div>
+ <div class="section-head"><h2>JUMP PROGRESS</h2><span class="subtle">Last 14 training days</span></div>
+ <div class="panel"><div class="chart-box"><canvas id="progressChart"></canvas></div></div>
+ <div class="section-head"><h2>RECENT WORKOUTS</h2><button class="chip" data-go="history">VIEW ALL →</button></div>
+ <div class="history-list" id="recentList"></div>
+</section>
+
+<section class="screen" id="workoutScreen">
+ <div class="greeting"><div class="eyebrow">SESSION TRACKER</div><h1>Log your workout.</h1><p>Start the timer, train, then enter your results.</p></div>
+ <div class="panel timer-panel">
+  <div class="timer-label">ELAPSED TIME</div><div class="timer" id="timerDisplay2">00:00:00</div><div class="timer-status" id="timerStatus2">Timer is ready</div>
+  <div class="timer-actions"><button class="btn primary" id="startBtn2">START</button><button class="btn secondary" id="pauseBtn2" disabled>PAUSE</button><button class="btn blue wide" id="finishBtn2" disabled style="grid-column:1/-1">FINISH SESSION</button></div>
+ </div>
+ <div class="section-head"><h2>WORKOUT DETAILS</h2><span class="subtle" id="formMode">Manual entry</span></div>
+ <div class="panel">
+  <form id="workoutForm">
+   <div class="field-grid">
+    <div class="field"><label for="date">DATE</label><input id="date" type="date" required></div>
+    <div class="field"><label for="jumps">TOTAL JUMPS</label><input id="jumps" type="number" inputmode="numeric" min="1" placeholder="e.g. 1500" required></div>
+    <div class="field"><label for="duration">DURATION (MINUTES)</label><input id="duration" type="number" inputmode="decimal" min="0.0167" step="0.0001" placeholder="e.g. 20.5" required></div>
+    <div class="field"><label for="sets">NUMBER OF SETS</label><input id="sets" type="number" inputmode="numeric" min="1" value="5"></div>
+    <div class="field"><label for="weight">BODY WEIGHT (KG)</label><input id="weight" type="number" inputmode="decimal" min="1" max="300" step="0.1" placeholder="Optional"></div>
+    <div class="field"><label for="intensity">INTENSITY</label><select id="intensity"><option value="Easy">Easy</option><option value="Moderate" selected>Moderate</option><option value="Hard">Hard</option></select></div>
+    <div class="field full"><label for="notes">NOTES</label><textarea id="notes" rows="2" placeholder="How did the workout feel?"></textarea></div>
+   </div>
+   <div class="form-actions"><button class="btn primary" type="submit" id="saveBtn">SAVE WORKOUT</button><button class="btn secondary" type="button" id="clearBtn">CLEAR</button></div>
+  </form>
+ </div>
+ <div class="section-head"><h2>QUICK SETS</h2><span class="subtle">Tap to fill set count</span></div>
+ <div class="quick-row"><button class="chip" data-sets="3">3 sets</button><button class="chip" data-sets="5">5 sets</button><button class="chip" data-sets="8">8 sets</button><button class="chip" data-sets="10">10 sets</button></div>
+</section>
+
+<section class="screen" id="historyScreen">
+ <div class="greeting"><div class="eyebrow">YOUR RECORD</div><h1>Workout history.</h1><p>Review, edit and export your training sessions.</p></div>
+ <div class="panel">
+  <div class="field"><label for="filterDate">FILTER BY DATE</label><input id="filterDate" type="date"></div>
+  <div class="form-actions"><button class="btn secondary" id="resetFilter">SHOW ALL</button><button class="btn blue" id="exportBtn">EXPORT CSV</button></div>
+ </div>
+ <div class="history-list" id="historyList"></div>
+ <div class="panel" style="margin-top:14px"><button class="btn danger wide" id="deleteAllBtn">DELETE ALL WORKOUTS</button></div>
+</section>
+
+<section class="screen" id="settingsScreen">
+ <div class="greeting"><div class="eyebrow">PREFERENCES</div><h1>Settings.</h1><p>Make your training screen work the way you like.</p></div>
+ <div class="panel">
+  <div class="settings-row"><div><div class="settings-title">Keep Screen Awake</div><div class="settings-desc">Prevent your phone screen from sleeping during a workout.</div></div><button class="toggle" id="wakeToggle" aria-label="Keep screen awake"></button></div>
+  <div class="settings-row"><div><div class="settings-title">Fullscreen Mode</div><div class="settings-desc">Use more of your screen while training.</div></div><button class="btn secondary" id="settingsFullscreen">OPEN</button></div>
+ </div>
+ <div class="section-head"><h2>CONNECT</h2></div>
+ <div class="panel"><div class="settings-title">SKS · Sina Karimi</div><div class="settings-desc">Find me on social platforms.</div>
+  <div class="socials"><a class="social" href="https://t.me/SKS_SinaKarimi" target="_blank" rel="noopener">✈ Telegram</a><a class="social" href="https://instagram.com/sks_sinakarimi" target="_blank" rel="noopener">◎ Instagram</a><a class="social" href="https://github.com/SKSResearcher" target="_blank" rel="noopener">⌘ GitHub</a><a class="social" href="mailto:sksresearcher@gmail.com">✉ Email</a></div>
+ </div>
+ <div class="panel"><button class="btn secondary wide" id="exportSettings">BACK UP WORKOUT DATA · CSV</button><p class="subtle">Your workout history is saved locally in this browser on this device.</p></div>
+</section>
+</main>
+<div class="footer">DESIGNED BY SKS · JUMP ROPE TRACKER</div>
+</div>
+
+<nav class="bottom-nav"><div class="nav-inner">
+ <button class="nav-btn active" data-screen="dashboard"><span class="nav-icon">⌂</span>HOME</button>
+ <button class="nav-btn" data-screen="workout"><span class="nav-icon">◉</span>WORKOUT</button>
+ <button class="nav-btn" data-screen="history"><span class="nav-icon">▤</span>HISTORY</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const STORE='jumpRopeWorkouts_v1';
+let workouts=[];
+try{workouts=JSON.parse(localStorage.getItem(STORE)||'[]')}catch(e){workouts=[]}
+workouts=workouts.map(w=>({...w,intensity:({آرام:'Easy',متوسط:'Moderate',زیاد:'Hard'})[w.intensity]||w.intensity||'Moderate',durationSeconds:w.durationSeconds||Math.round((w.minutes||0)*60)}));
+let editingId=null, timerState='idle', startAt=0, elapsedBefore=0, tickHandle=null, wakeLock=null, wakeEnabled=false;
+const nowDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+$('date').value=nowDate();
+$('todayText').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());
+const fmt=n=>new Intl.NumberFormat('en-US').format(Math.round(n));
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2100)}
+function persist(){localStorage.setItem(STORE,JSON.stringify(workouts));render()}
+function calories(mins,kg,intensity){const met={Easy:8,Moderate:10,Hard:12}[intensity]||10;return Math.round(met*3.5*(kg||70)/200*mins)}
+function durationText(sec){sec=Math.max(0,Math.floor(sec));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(x=>String(x).padStart(2,'0')).join(':')}
+function elapsed(){return elapsedBefore+(timerState==='running'?performance.now()-startAt:0)}
+function paintTimer(){const value=durationText(elapsed());['timerDisplay','timerDisplay2'].forEach(id=>$(id).textContent=value);const status=timerState==='running'?'Workout in progress':timerState==='paused'?'Timer paused':timerState==='finished'?'Session finished':'Timer is ready';['timerStatus','timerStatus2'].forEach(id=>{$(id).textContent=status;$(id).classList.toggle('live',timerState==='running')});['startBtn','startBtn2'].forEach(id=>{$(id).textContent=timerState==='paused'?'RESUME':timerState==='running'?'RUNNING':'START';$(id).disabled=timerState==='running'});['pauseBtn','pauseBtn2'].forEach(id=>$(id).disabled=timerState!=='running');['finishBtn','finishBtn2'].forEach(id=>$(id).disabled=timerState!=='running'&&timerState!=='paused')}
+function startTimer(){if(timerState==='running')return;if(timerState==='idle'||timerState==='finished'){elapsedBefore=0}$('date').value=nowDate();startAt=performance.now();timerState='running';clearInterval(tickHandle);tickHandle=setInterval(paintTimer,250);paintTimer();showScreen('workout');}
+function pauseTimer(){if(timerState!=='running')return;elapsedBefore+=performance.now()-startAt;timerState='paused';clearInterval(tickHandle);paintTimer()}
+function finishTimer(){if(timerState!=='running'&&timerState!=='paused')return;const seconds=Math.max(1,Math.floor(elapsed()/1000));elapsedBefore=seconds*1000;timerState='finished';clearInterval(tickHandle);paintTimer();$('duration').value=(seconds/60).toFixed(4);$('formMode').textContent='Timed session · '+durationText(seconds);showScreen('workout');$('jumps').focus();toast('Timer stopped. Add your jumps and save.')}
+function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name+'Screen'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='dashboard')drawChart()}
+document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.go)));
+['startBtn','startBtn2'].forEach(id=>$(id).addEventListener('click',startTimer));
+['pauseBtn','pauseBtn2'].forEach(id=>$(id).addEventListener('click',pauseTimer));
+['finishBtn','finishBtn2'].forEach(id=>$(id).addEventListener('click',finishTimer));
+$('workoutForm').addEventListener('submit',e=>{e.preventDefault();const seconds=Number($('duration').value)*60,kg=Number($('weight').value)||70,mins=seconds/60;const w={id:editingId||Date.now(),date:$('date').value,jumps:Number($('jumps').value),durationSeconds:Math.round(seconds),minutes:mins,sets:Number($('sets').value)||1,weight:kg,intensity:$('intensity').value,notes:$('notes').value.trim(),calories:calories(mins,kg,$('intensity').value)};if(!w.date||w.jumps<1||seconds<=0){toast('Enter a date, jump count and duration.');return}if(editingId){workouts=workouts.map(x=>x.id===editingId?w:x);editingId=null}else workouts.push(w);persist();clearForm();timerState='idle';elapsedBefore=0;clearInterval(tickHandle);paintTimer();$('formMode').textContent='Manual entry';toast('Workout saved successfully');showScreen('dashboard')});
+function clearForm(){ $('workoutForm').reset();$('date').value=nowDate();$('sets').value=5;$('intensity').value='Moderate';$('saveBtn').textContent='SAVE WORKOUT';editingId=null}
+$('clearBtn').addEventListener('click',()=>{clearForm();$('formMode').textContent='Manual entry'});
+document.querySelectorAll('[data-sets]').forEach(b=>b.addEventListener('click',()=>$('sets').value=b.dataset.sets));
+function itemHTML(w){const date=new Date(w.date+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});return `<article class="history-item"><div><div class="history-date">${date}</div><div class="history-meta">${durationText(w.durationSeconds||w.minutes*60)} · ${w.sets} sets · ${w.intensity}</div></div><div class="history-jumps">${fmt(w.jumps)}<small>JUMPS · ${fmt(w.calories||0)} KCAL</small></div><div class="item-actions"><button class="btn secondary" data-edit="${w.id}">EDIT</button><button class="btn danger" data-delete="${w.id}">DELETE</button></div></article>`}
+function renderHistory(){const sorted=[...workouts].sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);const filter=$('filterDate').value;const filtered=sorted.filter(w=>!filter||w.date===filter);$('historyList').innerHTML=filtered.length?filtered.map(itemHTML).join(''):'<div class="panel empty">No workouts found. Start your first session!</div>';$('recentList').innerHTML=sorted.slice(0,3).map(itemHTML).join('')||'<div class="panel empty">No workouts yet. Tap WORKOUT to get started.</div>';document.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>editWorkout(Number(b.dataset.edit))));document.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteWorkout(Number(b.dataset.delete))))}
+function editWorkout(id){const w=workouts.find(x=>x.id===id);if(!w)return;editingId=id;['date','jumps','sets','weight','intensity','notes'].forEach(k=>$(k).value=w[k]??'');$('duration').value=((w.durationSeconds||w.minutes*60)/60).toFixed(1);$('saveBtn').textContent='UPDATE WORKOUT';$('formMode').textContent='Editing saved session';showScreen('workout')}
+function deleteWorkout(id){if(!confirm('Delete this workout?'))return;workouts=workouts.filter(w=>w.id!==id);persist();toast('Workout deleted')}
+$('filterDate').addEventListener('change',renderHistory);$('resetFilter').addEventListener('click',()=>{$('filterDate').value='';renderHistory()});
+function render(){const j=workouts.reduce((s,w)=>s+w.jumps,0),t=workouts.reduce((s,w)=>s+(w.durationSeconds||w.minutes*60),0),c=workouts.reduce((s,w)=>s+(w.calories||0),0);$('totalJumps').textContent=fmt(j);$('totalTime').innerHTML=fmt(t/60)+'<span class="metric-unit">min</span>';$('totalCalories').innerHTML=fmt(c)+'<span class="metric-unit">kcal</span>';$('totalSessions').textContent=fmt(workouts.length);renderHistory();drawChart()}
+function drawChart(){const c=$('progressChart'),r=c.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1;c.width=r.width*dpr;c.height=r.height*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);const W=r.width,H=r.height,p={l:42,r:8,t:12,b:28},cw=W-p.l-p.r,ch=H-p.t-p.b;x.clearRect(0,0,W,H);const sums={};workouts.forEach(w=>sums[w.date]=(sums[w.date]||0)+w.jumps);const days=Object.keys(sums).sort().slice(-14);if(!days.length){x.fillStyle='#8490a2';x.font='12px system-ui';x.textAlign='center';x.fillText('Your progress chart will appear here',W/2,H/2);return}const max=Math.max(...days.map(d=>sums[d]),1),scale=Math.ceil(max/4);x.font='10px system-ui';x.textAlign='right';for(let i=0;i<=4;i++){const y=p.t+ch*i/4;x.strokeStyle='#29313d';x.beginPath();x.moveTo(p.l,y);x.lineTo(W-p.r,y);x.stroke();x.fillStyle='#8490a2';x.fillText(fmt(scale*(4-i)),p.l-7,y+3)}const step=cw/days.length,bw=Math.min(24,step*.55);days.forEach((d,i)=>{const xx=p.l+step*i+step/2,yy=p.t+ch-sums[d]/(scale*4)*ch;x.fillStyle='#ef4444';x.beginPath();x.roundRect(xx-bw/2,yy,bw,p.t+ch-yy,5);x.fill();x.fillStyle='#9aa4b4';x.textAlign='center';x.fillText(new Date(d+'T12:00:00').toLocaleDateString('en-US',{month:'numeric',day:'numeric'}),xx,H-8)})}
+function csvExport(){const rows=[['date','jumps','duration_seconds','sets','weight_kg','intensity','calories','notes'],...workouts.map(w=>[w.date,w.jumps,w.durationSeconds||Math.round(w.minutes*60),w.sets,w.weight,w.intensity,w.calories,w.notes])];const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='jump-rope-workouts.csv';a.click();URL.revokeObjectURL(url)}
+$('exportBtn').addEventListener('click',csvExport);$('exportSettings').addEventListener('click',csvExport);
+$('deleteAllBtn').addEventListener('click',()=>{if(workouts.length&&confirm('Permanently delete all workout records from this browser?')){workouts=[];persist();toast('All workouts deleted')}});
+async function setWake(on){wakeEnabled=on;if(on&&'wakeLock'in navigator){try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null});$('wakeToggle').classList.add('on');toast('Screen will stay awake')}catch(e){wakeEnabled=false;$('wakeToggle').classList.remove('on');toast('Screen wake lock is not available')}}else if(on){wakeEnabled=false;toast('Screen wake lock is not supported in this browser')}else{if(wakeLock){await wakeLock.release();wakeLock=null}$('wakeToggle').classList.remove('on');toast('Screen wake lock disabled')}}
+$('wakeToggle').addEventListener('click',()=>setWake(!wakeEnabled));document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&wakeEnabled&&'wakeLock'in navigator){try{wakeLock=await navigator.wakeLock.request('screen')}catch(e){}}});
+async function fullscreen(){try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch(e){toast('Fullscreen is unavailable in this browser')}}
+$('fullscreenBtn').addEventListener('click',fullscreen);$('settingsFullscreen').addEventListener('click',fullscreen);
+window.addEventListener('resize',()=>{if($('dashboardScreen').classList.contains('active'))drawChart()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')paintTimer()});
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}
+paintTimer();render();
+</script>
+</body>
+</html>
