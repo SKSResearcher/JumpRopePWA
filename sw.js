@@ -1,4 +1,4 @@
-const CACHE_NAME = 'sks-jump-rope-v5-centisecond-reset';
+const CACHE_NAME = 'sks-jump-rope-v4-icons';
 const APP_FILES = ['./', './index.html', './manifest.json', './icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
