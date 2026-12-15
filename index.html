@@ -133,6 +133,8 @@ let workouts=[];
 try{workouts=JSON.parse(localStorage.getItem(STORE)||'[]')}catch(e){workouts=[]}
 workouts=workouts.map(w=>({...w,intensity:({آرام:'Easy',متوسط:'Moderate',زیاد:'Hard'})[w.intensity]||w.intensity||'Moderate',durationSeconds:w.durationSeconds||Math.round((w.minutes||0)*60)}));
 let editingId=null, timerState='idle', startAt=0, elapsedBefore=0, tickHandle=null, wakeLock=null, wakeEnabled=false;
+// Use a monotonic clock for elapsed time; wall-clock adjustments on phones must not affect the timer.
+const monotonicNow=()=>performance.now();
 const nowDate=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
 $('date').value=nowDate();
 $('todayText').textContent=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'}).format(new Date());
@@ -141,10 +143,10 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show')
 function persist(){localStorage.setItem(STORE,JSON.stringify(workouts));render()}
 function calories(mins,kg,intensity){const met={Easy:8,Moderate:10,Hard:12}[intensity]||10;return Math.round(met*3.5*(kg||70)/200*mins)}
 function durationText(sec){sec=Math.max(0,Math.floor(sec));return [Math.floor(sec/3600),Math.floor(sec%3600/60),sec%60].map(x=>String(x).padStart(2,'0')).join(':')}
-function elapsed(){return elapsedBefore+(timerState==='running'?Date.now()-startAt:0)}
+function elapsed(){return elapsedBefore+(timerState==='running'?Math.max(0,monotonicNow()-startAt):0)}
 function paintTimer(){const value=durationText(elapsed()/1000);['timerDisplay','timerDisplay2'].forEach(id=>$(id).textContent=value);const status=timerState==='running'?'Workout in progress':timerState==='paused'?'Timer paused':timerState==='finished'?'Session finished':'Timer is ready';['timerStatus','timerStatus2'].forEach(id=>{$(id).textContent=status;$(id).classList.toggle('live',timerState==='running')});['startBtn','startBtn2'].forEach(id=>{$(id).textContent=timerState==='paused'?'RESUME':timerState==='running'?'RUNNING':'START';$(id).disabled=timerState==='running'});['pauseBtn','pauseBtn2'].forEach(id=>$(id).disabled=timerState!=='running');['finishBtn','finishBtn2'].forEach(id=>$(id).disabled=timerState!=='running'&&timerState!=='paused')}
-function startTimer(){if(timerState==='running')return;if(timerState==='idle'||timerState==='finished'){elapsedBefore=0}$('date').value=nowDate();startAt=Date.now();timerState='running';clearInterval(tickHandle);tickHandle=setInterval(paintTimer,250);paintTimer();showScreen('workout');}
-function pauseTimer(){if(timerState!=='running')return;elapsedBefore+=Date.now()-startAt;timerState='paused';clearInterval(tickHandle);paintTimer()}
+function startTimer(){if(timerState==='running')return;if(timerState==='idle'||timerState==='finished'){elapsedBefore=0}$('date').value=nowDate();startAt=monotonicNow();timerState='running';clearInterval(tickHandle);tickHandle=setInterval(paintTimer,250);paintTimer();showScreen('workout');}
+function pauseTimer(){if(timerState!=='running')return;elapsedBefore+=Math.max(0,monotonicNow()-startAt);timerState='paused';clearInterval(tickHandle);paintTimer()}
 function finishTimer(){if(timerState!=='running'&&timerState!=='paused')return;const seconds=Math.max(1,Math.floor(elapsed()/1000));elapsedBefore=seconds*1000;timerState='finished';clearInterval(tickHandle);paintTimer();$('duration').value=(seconds/60).toFixed(4);$('formMode').textContent='Timed session · '+durationText(seconds);showScreen('workout');$('jumps').focus();toast('Timer stopped. Add your jumps and save.')}
 function showScreen(name){document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===name+'Screen'));document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.screen===name));window.scrollTo({top:0,behavior:'smooth'});if(name==='dashboard')drawChart()}
 document.querySelectorAll('[data-screen]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.screen)));
